@@ -27,3 +27,49 @@ It allows users to browse plants by category, view detailed plant information, a
 ---
 
 ## 📂 Project Structure
+plant-kart/
+│
+├── index.html
+├── README.md
+└── images/
+├── banner.jpg
+├── rose1.jpg
+├── aloe.jpg
+└── other plant images
+
+
+---
+
+## ▶️ How to Run the Project
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/deep123-ux/plant-kart.git
+
+2. Open the project folder
+3. Open `index.html` in a browser  
+OR  
+Run using VS Code Live Server
+
+---
+
+## 🌍 Live Website
+
+👉 https://deep123-ux.github.io/plant-kart/
+
+---
+
+## 🔮 Future Enhancements
+
+- Search functionality
+- Add to cart & checkout
+- Seller registration & login
+- Location-based plant availability
+- Backend integration
+
+---
+
+## 👩‍💻 Author
+
+**Deepthi Gowda**  
+GitHub: https://github.com/deep123-ux
