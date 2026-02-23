@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>PlantKart</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#f5f7fa}
+header{background:#2874f0;color:white;padding:15px;display:flex}
+header h1{margin-right:20px}
+header input{flex:1;padding:10px;border:none;border-radius:4px}
+
+.banner{
+  height:400px;
+  background:url("images/banner.jpg") center/cover no-repeat;
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-size:42px;font-weight:bold
+}
+
+.section{padding:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+
+.card{
+  background:white;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.1);
+  text-align:center;cursor:pointer
+}
+.card img{width:100%;height:180px;object-fit:cover}
+.price{color:green;font-weight:bold}
+
+.page{display:none}
+.page.active{display:block}
+
+/* MODAL */
+.modal{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,.6);display:none;
+  justify-content:center;align-items:center
+}
+.modal-box{
+  background:white;width:90%;max-width:500px;
+  padding:25px;border-radius:10px;text-align:center
+}
+.modal-box img{width:100%;height:250px;object-fit:cover}
+button{padding:10px 20px;background:#fb641b;color:white;border:none;cursor:pointer}
+.close{background:red;margin-bottom:10px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>PlantKart</h1>
+  <input placeholder="Search plants">
+</header>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="banner">Grow Green, Live Clean</div>
+
+  <div class="section">
+    <h2>Shop by Category</h2>
+    <div class="grid">
+      <div class="card" onclick="openCategory('medicinal')">
+        <img src="images/medicinal.avif"><h3>Medicinal Plants</h3>
+      </div>
+      <div class="card" onclick="openCategory('herbal')">
+        <img src="images/herbal.avif"><h3>Herbal Plants</h3>
+      </div>
+      <div class="card" onclick="openCategory('flower')">
+        <img src="images/flower.avif"><h3>Flowering Plants</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORY -->
+<div id="category" class="page">
+  <button onclick="goHome()">⬅ Back</button>
+  <h2 id="catTitle"></h2>
+  <div class="grid" id="catList"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="close" onclick="closeModal()">X</button>
+    <img id="dImg">
+    <h2 id="dName"></h2>
+    <p id="dDesc"></p>
+    <p><b>Benefits:</b> <span id="dBen"></span></p>
+    <p><b>Care:</b> <span id="dCare"></span></p>
+    <p><b>Seller:</b> <span id="dSeller"></span></p>
+    <p><b>Location:</b> <span id="dLoc"></span></p>
+    <p class="price">₹<span id="dPrice"></span></p>
+    <button>Buy Now</button>
+  </div>
+</div>
+
+<script>
+const plants=[
+
+/* 🌸 FLOWERING (5) */
+{name:"Red Rose",price:299,cat:"flower",img:"images/rose1.jpg",desc:"Classic red rose.",ben:"Decor, fragrance",care:"Full sunlight",seller:"Green Nursery",loc:"Bangalore"},
+{name:"Pink Rose",price:349,cat:"flower",img:"images/rose2.jpg",desc:"Elegant pink rose.",ben:"Garden beauty",care:"Sunlight + pruning",seller:"Flower Hub",loc:"Pune"},
+{name:"Jasmine",price:199,cat:"flower",img:"images/jasmine.webp",desc:"Fragrant jasmine.",ben:"Aromatic",care:"Sunlight",seller:"Flora Farm",loc:"Madurai"},
+{name:"Lily",price:399,cat:"flower",img:"images/lily.jpg",desc:"Elegant lily plant.",ben:"Decorative",care:"Partial sunlight",seller:"Bloom Store",loc:"Delhi"},
+{name:"Hibiscus",price:249,cat:"flower",img:"images/hibiscus.webp",desc:"Bright hibiscus.",ben:"Hair care",care:"Full sun",seller:"Garden Hub",loc:"Kolkata"},
+
+/* 🌿 MEDICINAL (5) */
+{name:"Aloe Vera",price:199,cat:"medicinal",img:"images/aloe.webp",desc:"Medicinal succulent.",ben:"Skin & hair care",care:"Low water",seller:"Herbal World",loc:"Chennai"},
+{name:"Neem",price:249,cat:"medicinal",img:"images/neem.png",desc:"Powerful medicinal tree.",ben:"Antibacterial",care:"Outdoor sunlight",seller:"Eco Plants",loc:"Hyderabad"},
+{name:"Turmeric",price:179,cat:"medicinal",img:"images/turmeric.jpg",desc:"Healing root plant.",ben:"Anti-inflammatory",care:"Partial sunlight",seller:"Ayur Roots",loc:"Kerala"},
+{name:"Ashwagandha",price:299,cat:"medicinal",img:"images/ashwagandha.jpg",desc:"Stress-relief plant.",ben:"Energy booster",care:"Dry soil",seller:"Nature Care",loc:"Jaipur"},
+{name:"Giloy",price:219,cat:"medicinal",img:"images/giloy.jpg",desc:"Immunity booster.",ben:"Detox",care:"Climber plant",seller:"Herbal India",loc:"Indore"},
+
+/* 🌱 HERBAL (5) */
+{name:"Tulsi",price:149,cat:"herbal",img:"images/tulsi.jpg",desc:"Holy basil.",ben:"Boosts immunity",care:"Daily sunlight",seller:"Ayur Roots",loc:"Varanasi"},
+{name:"Mint",price:99,cat:"herbal",img:"images/mint.webp",desc:"Refreshing herb.",ben:"Digestion",care:"Regular watering",seller:"Fresh Greens",loc:"Pune"},
+{name:"Coriander",price:89,cat:"herbal",img:"images/coriander.webp",desc:"Aromatic herb.",ben:"Cooking use",care:"Partial sunlight",seller:"Kitchen Garden",loc:"Indore"},
+{name:"Lemongrass",price:129,cat:"herbal",img:"images/lemon.webp",desc:"Aromatic grass.",ben:"Tea & oils",care:"Sunlight",seller:"Green Farm",loc:"Coimbatore"},
+{name:"Fenugreek",price:109,cat:"herbal",img:"images/fenugreek.webp",desc:"Medicinal herb.",ben:"Blood sugar control",care:"Low maintenance",seller:"Herb House",loc:"Nagpur"}
+
+];
+
+let currentCategory="";
+
+function show(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+}
+
+function openCategory(cat){
+  currentCategory=cat;
+  show("category");
+  catTitle.innerText=cat.toUpperCase()+" PLANTS";
+  catList.innerHTML="";
+  plants.filter(p=>p.cat===cat).forEach(p=>{
+    catList.innerHTML+=`
+      <div class="card" onclick="openDetail('${p.name}')">
+        <img src="${p.img}">
+        <h3>${p.name}</h3>
+        <p class="price">₹${p.price}</p>
+        <p>${p.loc}</p>
+      </div>`;
+  });
+}
+
+function openDetail(name){
+  const p=plants.find(x=>x.name===name);
+  modal.style.display="flex";
+  dImg.src=p.img;
+  dName.innerText=p.name;
+  dDesc.innerText=p.desc;
+  dBen.innerText=p.ben;
+  dCare.innerText=p.care;
+  dSeller.innerText=p.seller;
+  dLoc.innerText=p.loc;
+  dPrice.innerText=p.price;
+}
+function closeModal(){modal.style.display="none"}
+function goHome(){show("home")}
+</script>
+
+</body>
+</html>
